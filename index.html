@@ -407,6 +407,20 @@ table.tsum{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px}
 .pendl a{text-decoration:none;color:inherit;display:block}
 .pendl b{display:block;font-size:.88rem}
 .pendl span{display:block;font-size:.8rem;color:var(--muted)}
+
+#v-guia .card{margin:14px 14px 0}
+.gdl{margin:6px 0 0;font-size:.88rem}
+.gdl dt{font-weight:800;margin-top:8px;color:var(--jungle)}
+.gdl dd{margin:2px 0 0}
+.gtl{list-style:none;padding:0;margin:6px 0 0;border-left:2px solid var(--line)}
+.gtl li{display:flex;gap:10px;padding:5px 0 5px 12px;position:relative;font-size:.86rem}
+.gtl li:before{content:"";position:absolute;left:-6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--terra)}
+.gtl b{flex:0 0 78px;color:var(--jungle);font-size:.8rem}
+.gz{padding-top:0;overflow:hidden}
+.gzph{height:150px;margin:0 -16px 10px;position:relative;overflow:hidden}
+.gzph img{width:100%;height:100%;object-fit:cover;display:block}
+.gz h4{margin:12px 0 2px}
+.gz p{margin:2px 0}
 /* tabbar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,250,241,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabbar nav{max-width:760px;margin:0 auto;display:flex}
@@ -441,6 +455,7 @@ footer{padding:26px 18px 10px;font-size:.76rem;color:var(--muted);text-align:cen
     <span class="chev">›</span>
   </a>
   <div class="pend-card" id="pendCard"></div>
+  <a class="cklink tolink" href="#guia"><span>📖</span><span><b>Guía de Sri Lanka</b><small class="muted">El país, su historia y cada zona de la ruta · 10–15 min</small></span><span>›</span></a>
   <div class="clocks" id="clocks"></div>
   <button class="sharebtn" id="shareBtn" type="button">📤 Compartir la app con el grupo</button>
   <div class="sharebox" id="shareBox" hidden>
@@ -506,6 +521,17 @@ footer{padding:26px 18px 10px;font-size:.76rem;color:var(--muted);text-align:cen
 
 
 
+
+<!-- GUIA -->
+<section class="view" id="v-guia">
+  <div class="pad" style="padding-top:calc(22px + env(safe-area-inset-top))">
+    <a href="#inicio" class="small" style="text-decoration:none;font-weight:700;color:var(--jungle2)">‹ Inicio</a>
+    <span class="eyebrow" style="display:block;margin-top:8px">10–15 minutos de lectura · sin conexión</span>
+    <h2 style="margin-top:4px">Guía de Sri Lanka</h2>
+    <p class="small muted" style="margin:0">El contexto para entender lo que vais a ver: el país, su historia y cada zona de la ruta. Buena lectura para el avión.</p>
+  </div>
+  <div id="guiaBody"></div>
+</section>
 
 <!-- DOCS -->
 <section class="view" id="v-docs">
@@ -1691,6 +1717,97 @@ function renderPend(){
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ $('#pendMsg').textContent='Copiado ✓'; }).catch(()=>{ $('#pendMsg').textContent='No se ha podido copiar'; }); };
 }
 
+/* ---------- Guía de Sri Lanka (texto propio) ---------- */
+const GUIA_PAIS = [
+ ["Tamaño","65.610 km², unas tres cuartas partes de Andalucía. Del norte al sur, unos 430 km."],
+ ["Población","Unos 22 millones."],
+ ["Capital","Sri Jayawardenepura Kotte, la administrativa, pegada a Colombo, que es la ciudad grande y el centro de negocios."],
+ ["Idiomas","Cingalés y tamil, los dos oficiales. El inglés se habla en hoteles, tiendas y con el guía."],
+ ["Gente","Tres de cada cuatro son cingaleses, casi todos budistas. Después vienen los tamiles, en su mayoría hindúes, los musulmanes (llamados «moros») y una minoría cristiana, sobre todo en la costa oeste."],
+ ["Moneda","Rupia de Sri Lanka (Rs, LKR)."],
+ ["De qué vive","Ropa (la mayor exportación), té, remesas de los que trabajan fuera y turismo, que en 2025 tuvo su récord con 2,36 millones de visitantes."]
+];
+const GUIA_HIST = [
+ ["s. III a. C.","Llega el budismo desde la India con Mahinda, hijo del emperador Ashoka. Anuradhapura ya es la capital de un reino cingalés."],
+ ["288 a. C.","Se planta en Anuradhapura un esqueje del árbol bajo el que el Buda alcanzó la iluminación. Sigue vivo: es el Sri Maha Bodhi."],
+ ["s. I a. C.","Un rey refugiado en las cuevas de Dambulla las convierte en templo cuando recupera el trono."],
+ ["477–495","El rey Kasyapa, que ha matado a su padre para reinar, se construye un palacio encima de la roca de Sigiriya."],
+ ["s. IV","Llega a la isla el diente del Buda, escondido en el pelo de una princesa. Desde entonces, quien tiene el diente tiene derecho a reinar."],
+ ["1017","Los Chola del sur de la India saquean Anuradhapura. La capital pasa a Polonnaruwa."],
+ ["1153–1186","Parakramabahu I, el gran rey de Polonnaruwa: embalses enormes, como el «mar de Parakrama», y la ciudad que veréis."],
+ ["s. XIII","Guerras e invasiones: los reinos se van al suroeste y a las montañas. La zona seca del norte se queda casi vacía."],
+ ["1505–1658","Los portugueses controlan la costa. De entonces son los apellidos Fernando, Perera o Silva y el catolicismo de Negombo."],
+ ["1658–1796","Los holandeses sustituyen a los portugueses: canales, fuertes (Galle) y comercio de canela."],
+ ["1815","Los británicos toman Kandy, el último reino independiente, y se quedan con toda la isla, a la que llaman Ceilán."],
+ ["1867","Tras una plaga que arruina el café, James Taylor planta té cerca de Kandy. Para recogerlo traen trabajadores tamiles del sur de la India."],
+ ["1948","Independencia. En 1972 el país cambia de nombre: Sri Lanka, «isla resplandeciente»."],
+ ["1960","Sirimavo Bandaranaike, primera mujer del mundo en ser primera ministra."],
+ ["1983–2009","Guerra civil entre el ejército y los Tigres Tamiles (LTTE), en el norte y el este. Unos 26 años y decenas de miles de muertos."],
+ ["2004","El tsunami del Índico mata a unas 35.000 personas en la costa este y sur."],
+ ["2019","Atentados de Domingo de Pascua contra iglesias y hoteles, entre ellos la iglesia de San Sebastián de Negombo."],
+ ["2022","Crisis económica: el país deja de pagar su deuda y falta combustible, gas y medicinas. Las protestas («Aragalaya») hacen huir al presidente."],
+ ["2024","Se elige presidente a Anura Kumara Dissanayake, de fuera de los partidos que habían gobernado desde 1948."],
+ ["Nov. 2025","El ciclón Ditwah deja más de 600 muertos y corta durante meses la línea de tren de montaña. El tramo Nanu Oya–Ella reabre en junio de 2026."]
+];
+const GUIA_ZONAS = [
+ {id:"g-triangulo",ph:"ruwan1",t:"El Triángulo Cultural",dias:"Días 6 a 8",
+  intro:"La llanura seca del centro-norte, entre Anuradhapura, Polonnaruwa y Kandy. Durante 1.500 años fue el corazón de la civilización cingalesa, y vivía del agua de lluvia guardada en miles de embalses artificiales («tanks» o «wewa»), que todavía riegan los arrozales. Ulagalla y el Jetwing Lake están junto a dos de ellos.",
+  sitios:[
+   ["Anuradhapura (día 7)","Capital durante unos 1.400 años y una de las ciudades más grandes de su época. Es sobre todo un lugar de peregrinación: la gente viene vestida de blanco a dejar flores de loto. Las dagobas de ladrillo, como Ruwanwelisaya o Jetavanaramaya, están entre las construcciones más altas del mundo antiguo."],
+   ["Dambulla (día 7)","Cinco cuevas bajo una roca, pintadas de arriba abajo y con más de 150 imágenes del Buda. La pintura que veis es de los siglos XVII y XVIII, pero el templo funciona desde hace más de 2.000 años."],
+   ["Sigiriya (día 8)","Una roca de unos 200 m con un palacio encima. Fijaos, en la subida, en los frescos de mujeres, en el «muro espejo», pulido con cal, huevo y miel, con grafitis de visitantes de hace más de 1.000 años, y en las garras de león de piedra antes del último tramo. Los jardines de abajo están entre los más antiguos que se conservan en Asia."],
+   ["Polonnaruwa (día 8)","Capital tras Anuradhapura, mejor conservada y más fácil de recorrer. Lo imprescindible es el Gal Vihara: cuatro budas tallados en la misma pared de granito, uno de ellos tumbado de 14 m."]
+  ],
+  curios:["La «madre» de todas las dagobas: según la tradición, Thuparamaya guarda una clavícula del Buda.","Los monos y perros de los templos son de nadie y de todos: no les deis comida."]},
+ {id:"g-kandy",ph:"tooth1",t:"Kandy",dias:"Día 9",
+  intro:"Último reino independiente de la isla: resistió a portugueses y holandeses durante más de 200 años, protegido por las montañas, hasta que cayó ante los británicos en 1815. Hoy es la capital religiosa del budismo cingalés y una ciudad de unos 125.000 habitantes alrededor de un lago artificial que mandó hacer el último rey.",
+  sitios:[
+   ["Templo del Diente (Sri Dalada Maligawa)","Guarda la reliquia más sagrada del país, un diente del Buda. No se ve: está dentro de siete cofres de oro encajados uno en otro. Las ceremonias (pujas) con tambores son hacia las 5:30, las 9:30 y las 18:30, y en ellas se abre la cámara donde están los cofres."],
+   ["Jardín Botánico de Peradeniya","Fue jardín real y los británicos lo convirtieron en jardín botánico en 1843. Tiene una avenida de palmeras reales, un ficus gigante y una colección de orquídeas."],
+   ["Danzas kandyanas","Las danzas que acompañan la Esala Perahera, la gran procesión de julio y agosto en la que un elefante pasea la réplica del cofre del diente. Al final suele haber gente caminando sobre brasas."]
+  ],
+  curios:["El diente es lo que daba derecho a reinar: por eso lo tenía siempre la última capital.","En 1998 los Tigres Tamiles pusieron un camión bomba en el templo. Lo reconstruyeron, y por eso hay controles de seguridad en la entrada."]},
+ {id:"g-te",ph:"tea1",t:"Las tierras altas del té",dias:"Días 10 a 12",
+  intro:"Montañas de 1.000 a 2.500 m cubiertas de plantaciones de té, cascadas y niebla. Hasta el siglo XIX era selva casi sin habitar. Los británicos la abrieron primero para el café y, tras la plaga de 1869, para el té, y trajeron del sur de la India a los tamiles que todavía lo recogen.",
+  sitios:[
+   ["Nuwara Eliya (día 10)","A 1.868 m, la «pequeña Inglaterra»: casas de estilo inglés, campo de golf, oficina de correos de ladrillo rosa, carreras de caballos y el lago Gregory, que mandó hacer un gobernador británico. Por la noche hace frío de verdad."],
+   ["Ramboda y el templo de Hanuman (día 10)","En el Ramayana, la epopeya hindú, el demonio Ravana rapta a Sita y la esconde en estas montañas, y el dios mono Hanuman viene a buscarla. Por la zona hay varios templos relacionados con la historia, como este o el de Sita Eliya."],
+   ["El tren (día 11)","Uno de los trayectos en tren más bonitos del mundo: túneles, puentes y plantaciones a casi 1.900 m. El ciclón de 2025 lo cortó y el tramo que hacéis reabrió en junio de 2026."],
+   ["Ella (días 11 y 12)","Pueblo de mochileros convertido en el centro de la zona. El Puente de los Nueve Arcos (1921) está hecho solo de piedra, ladrillo y cemento, sin acero. Little Adam's Peak es una subida corta con vistas sobre el valle."]
+  ],
+  curios:["Se recogen solo «dos hojas y un brote» de cada rama. Una recolectora llega a unos 15–20 kg al día.","El té de Ceilán se clasifica por la altura: de las tierras bajas, más fuerte y oscuro; de las altas (Nuwara Eliya), más ligero y aromático.","Ravana es un villano para los hindúes, pero muchos cingaleses lo ven como un rey de la isla, y le ponen su nombre a cascadas y cuevas."]},
+ {id:"g-costa",ph:"negbeach",t:"Negombo y la costa",dias:"Días 6 y 13",
+  intro:"Ciudad de pescadores junto al aeropuerto, entre una laguna y el mar. La llaman «la pequeña Roma» porque la mayoría es católica desde la época portuguesa: veréis iglesias por todas partes y altares de vírgenes y santos en las esquinas.",
+  sitios:[
+   ["El mercado de pescado","Por la mañana, a la orilla de la laguna, y la playa donde se seca el pescado al sol. Huele fuerte, pero es lo más auténtico de la ciudad."],
+   ["La laguna y el canal holandés","Los holandeses usaron canales para llevar la canela a Colombo. Todavía se pueden recorrer en barca."],
+   ["Las oruwa","Barcas de pesca estrechas con un flotador a un lado y vela cuadrada. Al atardecer vuelven a la playa."]
+  ],
+  curios:["El 21 de abril de 2019 una de las bombas de Pascua estalló en la iglesia de San Sebastián de Negombo. La reconstruyeron y está abierta."]}
+];
+const GUIA_CLAVES = [
+ ["Budismo theravada","La rama más antigua del budismo. Los monjes visten de naranja o granate, viven de lo que les dan, comen antes del mediodía y no tienen contacto físico con mujeres: las mujeres no deben tocarlos ni darles nada en mano."],
+ ["Dagoba (estupa)","La cúpula blanca que guarda una reliquia. Se rodea siempre en el sentido de las agujas del reloj."],
+ ["Las posturas del Buda","Sentado con las manos en el regazo: meditación. De pie con la mano levantada: «no temas». Tumbado: si los pies están desalineados, descansa; si están alineados, está muriendo y alcanzando el nirvana."],
+ ["Bodhi","La higuera sagrada de la iluminación. Las veréis en todos los templos, rodeadas de banderas y ofrendas."],
+ ["Poya","Cada luna llena es fiesta: cierran bares y no se vende alcohol. La de diciembre cae hacia el 23–24, después del viaje."],
+ ["Hinduismo tamil","Templos con torres de colores llenas de figuras, dioses como Ganesha (con cabeza de elefante) o Murugan. Muchos budistas también rezan a dioses hindúes."],
+ ["Cabeceo lateral","Mover la cabeza de lado a lado no es un no: a menudo quiere decir sí o «vale»."],
+ ["Mano derecha","Se come, se paga y se da todo con la derecha. La izquierda se considera impura."]
+];
+function renderGuia(){
+  const el=$('#guiaBody'); if(!el) return;
+  el.innerHTML=`
+  <nav class="jump" aria-label="Secciones"><a href="#" data-j="g-pais">El país</a><a href="#" data-j="g-hist">Historia</a>${GUIA_ZONAS.map(z=>`<a href="#" data-j="${z.id}">${z.t.replace('Las tierras altas del té','Tierras altas').replace('El Triángulo Cultural','Triángulo').replace('Negombo y la costa','Negombo')}</a>`).join('')}<a href="#" data-j="g-claves">Claves</a></nav>
+  <div class="card" id="g-pais"><h3>El país en un minuto</h3><dl class="gdl">${GUIA_PAIS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+  <div class="card" id="g-hist"><h3>2.300 años en 20 líneas</h3><ol class="gtl">${GUIA_HIST.map(([y,t])=>`<li><b>${y}</b><span>${t}</span></li>`).join('')}</ol></div>
+  ${GUIA_ZONAS.map(z=>`<div class="card gz" id="${z.id}"><div class="gzph ph">${photo(z.ph,z.t)}</div><span class="mk">${z.dias}</span><h3>${z.t}</h3><p class="small">${z.intro}</p>
+    ${z.sitios.map(([n,p])=>`<h4>${n}</h4><p class="small">${p}</p>`).join('')}
+    <h4>Curiosidades</h4><ul class="small">${z.curios.map(c=>`<li>${c}</li>`).join('')}</ul></div>`).join('')}
+  <div class="card" id="g-claves"><h3>Claves para entender lo que veréis</h3><dl class="gdl">${GUIA_CLAVES.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+  <p class="small muted" style="margin:10px 18px 24px">Resumen propio, contrastado con fuentes públicas. Las fechas antiguas son aproximadas y las que da la tradición no siempre coinciden con la arqueología.</p>`;
+}
+
 /* ---------- Mis listas ---------- */
 const LIST_IDEAS = ["Regalos","Maleta","Encargos","Restaurantes","Para comprar"];
 function listsGet(){ try{ return JSON.parse(localStorage.getItem('slk-lists')||'[]'); }catch(e){ return []; } }
@@ -1880,14 +1997,14 @@ function route(){
   if(h.startsWith('dia-')){ view='dias'; lastDay = +h.slice(4) || lastDay; }
   if(h==='dias') view='dias';
   let jumpTo=null; if(h==='hoteles'){ view='vuelos'; jumpTo='r-hoteles'; }
-  if(!TABS.some(t=>t[0]===view)) view='inicio';
+  if(!TABS.some(t=>t[0]===view) && view!=='guia') view='inicio';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+view));
   document.querySelectorAll('#tabs a').forEach(a=>{ a.classList.toggle('on', a.dataset.k===view); if(a.dataset.k==='dias') a.setAttribute('href','#dia-'+pad2(lastDay)); });
   if(view==='dias') renderDay(lastDay);
   window.scrollTo(0,0);
   if(jumpTo) setTimeout(()=>{ const el=document.getElementById(jumpTo); el && el.scrollIntoView({block:'start'}); },30);
 }
-renderHome(); renderFlights(); renderHotels(); renderCheck(); $('#ckHome').hidden=false; ckPaintSummary(); initTools(); renderShopRoute(); initBuys(); initLists(); renderRopa(); renderTSum(); renderPend(); initDocs(); initExtra(); initOffline();
+renderHome(); renderFlights(); renderHotels(); renderCheck(); $('#ckHome').hidden=false; ckPaintSummary(); initTools(); renderShopRoute(); initBuys(); initLists(); renderRopa(); renderTSum(); renderPend(); renderGuia(); initDocs(); initExtra(); initOffline();
 window.addEventListener('hashchange', route);
 route();
 </script>
