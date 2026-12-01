@@ -1417,7 +1417,7 @@ function renderWxList(){
 
 function initTools(){
   initConverter(); initTipCalc(); renderPhrases(); renderFood(); renderWxList();
-  document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.j); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }));
+  document.addEventListener('click',e=>{ const a=e.target.closest('a[data-j]'); if(!a) return; e.preventDefault(); const t=document.getElementById(a.dataset.j); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); });
 }
 
 
