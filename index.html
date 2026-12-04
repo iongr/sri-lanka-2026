@@ -421,6 +421,16 @@ table.tsum{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px}
 .gzph img{width:100%;height:100%;object-fit:cover;display:block}
 .gz h4{margin:12px 0 2px}
 .gz p{margin:2px 0}
+
+.wxstrip{margin:12px 14px 0;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 12px 10px}
+.wxh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.wxcells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wxc{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;background:var(--paper2);border-radius:10px;padding:6px 2px;line-height:1.25}
+.wxc b{font-size:.9rem}
+.wxc small{font-size:.62rem;color:var(--muted);white-space:nowrap}
+.wxc .ic{font-size:1.2rem}
+.wxc .tt{font-size:.74rem;font-weight:700}
+.wxc .rr{font-size:.64rem;color:var(--jungle2);min-height:.8rem}
 /* tabbar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,250,241,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabbar nav{max-width:760px;margin:0 auto;display:flex}
@@ -456,6 +466,7 @@ footer{padding:26px 18px 10px;font-size:.76rem;color:var(--muted);text-align:cen
   </a>
   <div class="pend-card" id="pendCard"></div>
   <a class="cklink tolink" href="#guia"><span>📖</span><span><b>Guía de Sri Lanka</b><small class="muted">El país, su historia y cada zona de la ruta · 10–15 min</small></span><span>›</span></a>
+  <div class="wxstrip" id="wxStrip"></div>
   <div class="clocks" id="clocks"></div>
   <button class="sharebtn" id="shareBtn" type="button">📤 Compartir la app con el grupo</button>
   <div class="sharebox" id="shareBox" hidden>
@@ -1808,6 +1819,21 @@ function renderGuia(){
   <p class="small muted" style="margin:10px 18px 24px">Resumen propio, contrastado con fuentes públicas. Las fechas antiguas son aproximadas y las que da la tradición no siempre coinciden con la arqueología.</p>`;
 }
 
+/* ---------- Previsión del viaje en Inicio ---------- */
+function renderWxStrip(){
+  const el=$('#wxStrip'); if(!el) return;
+  const days=Object.keys(WX_LOC).map(Number);
+  el.innerHTML=`<div class="wxh"><b>🌦 Previsión del viaje</b><span class="small muted" id="wxsNote">Cargando…</span></div>
+    <div class="wxcells">${days.map(d=>`<a class="wxc" href="#dia-${pad2(d)}"><b>${d}</b><small>${WX_LOC[d][0].replace('Nuwara Eliya','N. Eliya').replace('Anuradhapura','Anuradh.')}</small><span class="ic" id="wsi-${d}">·</span><span class="tt" id="wst-${d}">${CLIMA[d][0]}–${CLIMA[d][1]}°</span><span class="rr" id="wsr-${d}"></span></a>`).join('')}</div>`;
+  Promise.all(days.map(d=>wxFor(d).then(w=>{
+    if(!w||w.err||w.pending){ $('#wsi-'+d).textContent='📊'; return 0; }
+    $('#wsi-'+d).textContent=WMO(w.code)[0];
+    $('#wst-'+d).textContent=`${Math.round(w.min)}–${Math.round(w.max)}°`;
+    $('#wsr-'+d).textContent=w.rain!=null?`☔ ${w.rain}%`:'';
+    return 1; }))).then(r=>{ const n=r.reduce((a,b)=>a+b,0);
+      $('#wxsNote').textContent = n ? `Previsión real de ${n} de ${days.length} días · Open-Meteo` : 'Sin conexión: medias de diciembre'; });
+}
+
 /* ---------- Mis listas ---------- */
 const LIST_IDEAS = ["Regalos","Maleta","Encargos","Restaurantes","Para comprar"];
 function listsGet(){ try{ return JSON.parse(localStorage.getItem('slk-lists')||'[]'); }catch(e){ return []; } }
@@ -2004,7 +2030,7 @@ function route(){
   window.scrollTo(0,0);
   if(jumpTo) setTimeout(()=>{ const el=document.getElementById(jumpTo); el && el.scrollIntoView({block:'start'}); },30);
 }
-renderHome(); renderFlights(); renderHotels(); renderCheck(); $('#ckHome').hidden=false; ckPaintSummary(); initTools(); renderShopRoute(); initBuys(); initLists(); renderRopa(); renderTSum(); renderPend(); renderGuia(); initDocs(); initExtra(); initOffline();
+renderHome(); renderFlights(); renderHotels(); renderCheck(); $('#ckHome').hidden=false; ckPaintSummary(); initTools(); renderShopRoute(); initBuys(); initLists(); renderRopa(); renderTSum(); renderPend(); renderGuia(); renderWxStrip(); initDocs(); initExtra(); initOffline();
 window.addEventListener('hashchange', route);
 route();
 </script>
