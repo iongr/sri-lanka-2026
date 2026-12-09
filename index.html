@@ -1995,12 +1995,19 @@ function initOffline(){
     }
   };
   let prev=null; try{ prev=JSON.parse(localStorage.getItem('slk-offline')||'null'); }catch(e){}
-  if(prev) paint(prev.ok,prev.total,prev.total);
-  navigator.serviceWorker.addEventListener('message', e=>{ const d=e.data||{}; if(d.type==='precache-progress') paint(d.ok,d.total,d.done); });
-  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(reg=>{
-    if(!navigator.onLine){ if(!prev){ $('#offTitle').textContent='Sin conexión'; $('#offText').textContent='Abre la app con conexión una vez para guardarla.'; } return; }
-    reg.active && reg.active.postMessage({type:'precache-photos', items});
-  }).catch(()=>{ card.hidden = true; });
+  const notSaved = ()=>{ card.classList.remove('ready'); $('#offIcon').textContent='!'; $('#offTitle').textContent='Todavía no está guardada en este móvil';
+    $('#offText').textContent = standalone ? 'Ábrela desde este icono con conexión (wifi del hotel) y espera a que aquí ponga «Lista». En iPhone, la app de la pantalla de inicio guarda sus datos aparte de Safari.' : 'Ábrela con conexión y espera a que aquí ponga «Lista».'; };
+  navigator.serviceWorker.addEventListener('message', e=>{ const d=e.data||{};
+    if(d.type==='precache-progress') paint(d.ok,d.total,d.done);
+    if(d.type==='status'){ if(!d.shell) notSaved(); else if(prev) paint(prev.ok,prev.total,prev.total); } });
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{ try{ reg.update(); }catch(e){} return navigator.serviceWorker.ready; }).then(reg=>{
+    const sw = reg.active; if(!sw) return;
+    sw.postMessage({type:'status'});
+    if(!navigator.onLine) return;
+    // pequeña espera para que el service worker guarde la página antes de las fotos
+    setTimeout(()=>sw.postMessage({type:'precache-photos', items}), 1500);
+    setTimeout(()=>sw.postMessage({type:'status'}), 4000);
+  }).catch(()=>{ notSaved(); });
 }
 
 /* ---------- Navegación ---------- */
